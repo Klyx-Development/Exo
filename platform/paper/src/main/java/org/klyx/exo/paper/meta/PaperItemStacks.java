@@ -6,6 +6,7 @@ import io.papermc.paper.adventure.PaperAdventure;
 import net.kyori.adventure.nbt.BinaryTag;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -183,23 +184,26 @@ public final class PaperItemStacks {
         if (patch.isEmpty()) return;
 
         RegistryOps<Tag> ops = PaperRegistryAccess.get().createSerializationContext(NbtOps.INSTANCE);
-        for (Map.Entry<DataComponentType<?>, Optional<?>> entry : patch.entrySet()) {
-            DataComponentType<?> type = entry.getKey();
+        DataComponentPatch.SplitResult split = patch.split();
+
+        for (TypedDataComponent<?> component : split.added()) {
+            DataComponentType<?> type = component.type();
             if (MODELED_COMPONENTS.contains(type)) continue;
 
             Key key = toKey(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type));
-            if (entry.getValue().isEmpty()) {
-                builder.removeComponent(key);
-                continue;
-            }
-            encodeUnchecked(ops, type, entry.getValue().get()).ifPresent(tag -> builder.rawComponent(key, PaperNbt.toBinaryTag(tag)));
+            encodeUnchecked(ops, component).ifPresent(tag -> builder.rawComponent(key, PaperNbt.toBinaryTag(tag)));
+        }
+
+        for (DataComponentType<?> type : split.removed()) {
+            if (MODELED_COMPONENTS.contains(type)) continue;
+            builder.removeComponent(toKey(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type)));
         }
     }
 
-    private static <T> Optional<Tag> encodeUnchecked(RegistryOps<Tag> ops, DataComponentType<T> type, Object value) {
-        Codec<T> codec = type.codec();
+    private static <T> Optional<Tag> encodeUnchecked(RegistryOps<Tag> ops, TypedDataComponent<T> component) {
+        Codec<T> codec = component.type().codec();
         if (codec == null) return Optional.empty();
-        return codec.encodeStart(ops, (T) value).resultOrPartial(_ -> {});
+        return codec.encodeStart(ops, component.value()).resultOrPartial(_ -> {});
     }
 
     private static Holder<Item> resolveItem(Key material) {

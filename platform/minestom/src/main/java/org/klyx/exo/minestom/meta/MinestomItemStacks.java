@@ -54,7 +54,7 @@ public final class MinestomItemStacks {
         if (!item.enchantments().isEmpty()) {
             Map<RegistryKey<Enchantment>, Integer> enchantments = new LinkedHashMap<>();
             for (Map.Entry<Key, Integer> entry : item.enchantments().entrySet()) {
-                enchantments.put(RegistryKey.unsafeOf(entry.getKey()), entry.getValue());
+                enchantments.put(RegistryKey.of(entry.getKey()), entry.getValue());
             }
             stack = stack.with(DataComponents.ENCHANTMENTS, new EnchantmentList(enchantments));
         }

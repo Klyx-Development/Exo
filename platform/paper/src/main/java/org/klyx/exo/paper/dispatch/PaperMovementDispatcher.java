@@ -7,15 +7,16 @@ import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.network.protocol.game.VecDelta;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.PositionMoveRotation;
+import net.minecraft.world.entity.PositionPath;
 import net.minecraft.world.phys.Vec3;
+import org.klyx.exo.common.MovementDispatcher;
 import org.klyx.exo.entity.ExoEntity;
 import org.klyx.exo.entity.ExoVec3d;
 import org.klyx.exo.entity.data.world.EntityWorldState;
 import org.klyx.exo.entity.dispatch.PacketCategory;
 import org.klyx.exo.entity.dispatch.PacketDispatcher;
-import org.klyx.exo.common.MovementDispatcher;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -54,7 +55,7 @@ public final class PaperMovementDispatcher implements MovementDispatcher {
         short za = (short) (deltaPos.z() * 4096.0);
         byte yRot = Mth.packDegrees(state.currentYaw());
         byte xRot = Mth.packDegrees(state.currentPitch());
-        broadcast(entity, new ClientboundMoveEntityPacket.PosRot(entity.entityId(), xa, ya, za, yRot, xRot, state.currentOnGround()));
+        broadcast(entity, new ClientboundMoveEntityPacket.PosRot(entity.entityId(), new VecDelta.Linear(xa, ya, za), yRot, xRot, state.currentOnGround()));
     }
 
     @Override
@@ -63,7 +64,7 @@ public final class PaperMovementDispatcher implements MovementDispatcher {
         short xa = (short) (deltaPos.x() * 4096.0);
         short ya = (short) (deltaPos.y() * 4096.0);
         short za = (short) (deltaPos.z() * 4096.0);
-        broadcast(entity, new ClientboundMoveEntityPacket.Pos(entity.entityId(), xa, ya, za, state.currentOnGround()));
+        broadcast(entity, new ClientboundMoveEntityPacket.Pos(entity.entityId(), new VecDelta.Linear(xa, ya, za), state.currentOnGround()));
     }
 
     @Override
@@ -85,10 +86,8 @@ public final class PaperMovementDispatcher implements MovementDispatcher {
     }
 
     private ClientboundEntityPositionSyncPacket createTeleportPacket(ExoEntity entity, EntityWorldState state) {
-        PositionMoveRotation pmr = new PositionMoveRotation(
-                toNmsVec3(state.currentPos()), toNmsVec3(state.deltaPosition()), state.currentYaw(), state.currentPitch()
-        );
-        return new ClientboundEntityPositionSyncPacket(entity.entityId(), pmr, state.currentOnGround());
+        PositionPath positionPath = PositionPath.of(toNmsVec3(state.currentPos()));
+        return new ClientboundEntityPositionSyncPacket(entity.entityId(), positionPath, state.currentYaw(), state.currentPitch(), state.currentOnGround());
     }
 
     private ClientboundRotateHeadPacket createRotateHeadPacket(ExoEntity entity, EntityWorldState state) {

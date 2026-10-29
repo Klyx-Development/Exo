@@ -93,7 +93,7 @@ public final class MinestomMetaSerializers {
     }
 
     private static <T> RegistryKey<T> toRegistryKey(ExoVariant variant) {
-        return RegistryKey.unsafeOf(toMinestomKey(variant.key()));
+        return RegistryKey.of(toMinestomKey(variant.key()));
     }
 
     private static VillagerMeta.VillagerData toMinestomVillagerData(ExoVillagerData data) {

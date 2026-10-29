@@ -11,9 +11,10 @@ The library is split into a `common` module, which contains the entity/component
 ### Requirements
 - Java 25+
 - One of the supported platforms:
-  - Paper 1.21.11-26.2 (with Paperweight Userdev)
-  - Minestom
+  - Paper 26.3 (with Paperweight Userdev)
+  - Minestom 26.3
 
+(Support for previous versions will come in an update eventually.)
 ## Installation
 
 ## Setup
@@ -59,13 +60,13 @@ repositories {
 
 dependencies {
     // Common (required)
-    implementation("org.klyx.exo:common:3.1.4")
+    implementation("org.klyx.exo:common:3.1.5")
     
     // Paper
-    implementation("org.klyx.exo:paper:3.1.4")
+    implementation("org.klyx.exo:paper:3.1.5")
 
     // Minestom
-    implementation("org.klyx.exo:minestom:3.1.4")
+    implementation("org.klyx.exo:minestom:3.1.5")
 }
 ```
 
@@ -80,21 +81,21 @@ dependencies {
 <dependency>
   <groupId>org.klyx.exo</groupId>
   <artifactId>common</artifactId>
-  <version>3.1.4</version>
+  <version>3.1.5</version>
 </dependency>
 
 <!-- Paper -->
 <dependency>
     <groupId>org.klyx.exo</groupId>
     <artifactId>paper</artifactId>
-    <version>3.1.4</version>
+    <version>3.1.5</version>
 </dependency>
 
 <!-- Minestom -->
 <dependency>
     <groupId>org.klyx.exo</groupId>
     <artifactId>minestom</artifactId>
-    <version>3.1.4</version>
+    <version>3.1.5</version>
 </dependency>
 ```
 

@@ -9,6 +9,8 @@ import net.minestom.server.network.packet.server.play.EntityPositionPacket;
 import net.minestom.server.network.packet.server.play.EntityPositionSyncPacket;
 import net.minestom.server.network.packet.server.play.EntityRotationPacket;
 import net.minestom.server.network.packet.server.play.EntityVelocityPacket;
+import net.minestom.server.network.packet.server.play.data.PositionPath;
+import net.minestom.server.network.packet.server.play.data.VecDelta;
 import org.klyx.exo.entity.ExoEntity;
 import org.klyx.exo.entity.ExoVec3d;
 import org.klyx.exo.entity.data.world.EntityWorldState;
@@ -31,24 +33,21 @@ public final class MinestomMovementDispatcher implements MovementDispatcher {
     @Override
     public void sendTeleport(ExoEntity entity, EntityWorldState state) {
         Pos pos = MinestomLocationHelper.toPos(state.asExoPos());
-        Vec delta = MinestomLocationHelper.toVec(state.deltaPosition());
         broadcast(entity, new EntityPositionSyncPacket(
-                entity.entityId(), pos, delta, state.currentYaw(), state.currentPitch(), state.currentOnGround()));
+                entity.entityId(), new PositionPath.Linear(pos), state.currentYaw(), state.currentPitch(), state.currentOnGround()));
     }
 
     @Override
     public void sendPosRot(ExoEntity entity, EntityWorldState state) {
-        ExoVec3d delta = state.deltaPosition();
         broadcast(entity, new EntityPositionAndRotationPacket(
-                entity.entityId(), packDelta(delta.x()), packDelta(delta.y()), packDelta(delta.z()),
+                entity.entityId(), packDelta(state.deltaPosition()),
                 state.currentYaw(), state.currentPitch(), state.currentOnGround()));
     }
 
     @Override
     public void sendPos(ExoEntity entity, EntityWorldState state) {
-        ExoVec3d delta = state.deltaPosition();
         broadcast(entity, new EntityPositionPacket(
-                entity.entityId(), packDelta(delta.x()), packDelta(delta.y()), packDelta(delta.z()), state.currentOnGround()));
+                entity.entityId(), packDelta(state.deltaPosition()), state.currentOnGround()));
     }
 
     @Override
@@ -65,6 +64,10 @@ public final class MinestomMovementDispatcher implements MovementDispatcher {
     public void sendVelocity(ExoEntity entity, EntityWorldState state) {
         Vec velocity = state.velocity() != null ? MinestomLocationHelper.toVec(state.velocity()) : Vec.ZERO;
         broadcast(entity, new EntityVelocityPacket(entity.entityId(), velocity));
+    }
+
+    private static VecDelta packDelta(ExoVec3d delta) {
+        return new VecDelta.Linear(packDelta(delta.x()), packDelta(delta.y()), packDelta(delta.z()));
     }
 
     private static short packDelta(double delta) {

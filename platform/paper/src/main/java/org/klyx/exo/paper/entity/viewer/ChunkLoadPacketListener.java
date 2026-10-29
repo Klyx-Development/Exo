@@ -18,7 +18,7 @@ public class ChunkLoadPacketListener implements PacketListener<ClientboundLevelC
 
     @Override
     public ClientboundLevelChunkWithLightPacket processPacket(Player player, ClientboundLevelChunkWithLightPacket packet) {
-        Collection<ExoEntity> entities = Exo.entityManager().getEntitiesInChunk(packet.getX(), packet.getZ());
+        Collection<ExoEntity> entities = Exo.entityManager().getEntitiesInChunk(packet.x(), packet.z());
         if (entities.isEmpty()) return packet;
 
         ExoPaperPlayer exoPlayer = ExoPaperPlayer.of(player);
