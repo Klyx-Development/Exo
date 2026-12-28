@@ -18,7 +18,7 @@ if (envFile.exists()) {
 
 allprojects {
     group = "org.klyx.exo"
-    version = "3.1.5"
+    version = "3.1.6"
 
     repositories {
         mavenLocal()
