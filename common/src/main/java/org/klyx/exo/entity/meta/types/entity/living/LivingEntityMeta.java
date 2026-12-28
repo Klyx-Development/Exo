@@ -41,12 +41,12 @@ public abstract class LivingEntityMeta extends EntityMeta {
     }
 
     public LivingEntityMeta setActiveHand(Hand hand) {
-        setFlag(HAND_STATES, 1, hand == Hand.MAIN_HAND);
+        setFlag(HAND_STATES, 1, hand == Hand.OFF_HAND);
         return this;
     }
 
     public Hand getActiveHand() {
-        return getFlag(HAND_STATES, 1) ? Hand.MAIN_HAND : Hand.OFF_HAND;
+        return getFlag(HAND_STATES, 1) ? Hand.OFF_HAND : Hand.MAIN_HAND;
     }
 
     public LivingEntityMeta setRiptideSpinAttack(boolean status) {
