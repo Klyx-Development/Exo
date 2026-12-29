@@ -4,6 +4,7 @@ import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import org.bukkit.entity.Player;
 import org.klyx.exo.Exo;
 import org.klyx.exo.entity.ExoEntity;
+import org.klyx.exo.paper.packet.impl.listener.PacketHandler;
 import org.klyx.exo.paper.player.ExoPaperPlayer;
 import org.klyx.exo.paper.packet.impl.Packets;
 import org.klyx.exo.paper.packet.impl.listener.PacketListener;
@@ -16,7 +17,7 @@ public class ChunkLoadPacketListener implements PacketListener<ClientboundLevelC
         Packets.INSTANCE.registerListener(this);
     }
 
-    @Override
+    @PacketHandler
     public ClientboundLevelChunkWithLightPacket processPacket(Player player, ClientboundLevelChunkWithLightPacket packet) {
         Collection<ExoEntity> entities = Exo.entityManager().getEntitiesInChunk(packet.x(), packet.z());
         if (entities.isEmpty()) return packet;
