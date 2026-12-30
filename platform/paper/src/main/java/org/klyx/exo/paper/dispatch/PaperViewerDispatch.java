@@ -55,9 +55,7 @@ public final class PaperViewerDispatch implements ViewerDispatch {
         entity.eventBus().post(event);
         if (event.isCancelled()) return false;
 
-        if (!wasChunkUnload) {
-            packetDispatcher.schedule(viewer, PacketCategory.DESTROY, event.packets());
-        }
+        packetDispatcher.schedule(viewer, wasChunkUnload ? PacketCategory.SPAWN : PacketCategory.DESTROY, event.packets());
         return true;
     }
 }
